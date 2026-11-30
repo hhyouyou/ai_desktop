@@ -114,6 +114,9 @@ export function TownStage({ buildings }: Props) {
         </Link>
 
         <div className="town-tools">
+          <Link href="/town/models" className="town-chip">
+            模型实验室
+          </Link>
           <button type="button" className="town-chip" onClick={() => setView(view === "town" ? "list" : "town")}>
             {view === "town" ? "列表视图" : "回到小镇"}
           </button>

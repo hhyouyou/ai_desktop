@@ -153,10 +153,12 @@ function workshop(def: BuildingDef, tone: Tone): THREE.Group {
   g.add(m(new THREE.BoxGeometry(0.34, 0.4, d + 1), PAPER.trim, w * 0.5, h + 0.02, 0));
   g.add(m(new THREE.BoxGeometry(0.24, 0.3, d + 1), PAPER.trim, -w * 0.5, h + 0.02, 0));
 
-  // 侧面大齿轮
+  // 齿轮移到侧墙上沿：保留工坊识别度，同时把正门、门牌和窗户完整让出来。
+  const gearMount = new THREE.Group();
+  gearMount.position.set(-w / 2 - 0.24, h + 0.82, -d * 0.18);
+  gearMount.rotation.z = Math.PI / 2;
   const gear = new THREE.Group();
-  gear.position.set(0, h * 0.58, d / 2 + 0.26);
-  gear.rotation.x = Math.PI / 2;
+  gear.scale.setScalar(0.86);
   gear.add(m(new THREE.CylinderGeometry(1.22, 1.22, 0.24, 12), tone.base));
   gear.add(m(new THREE.CylinderGeometry(0.32, 0.32, 0.3, 10), PAPER.trim));
   for (let i = 0; i < 12; i += 1) {
@@ -167,18 +169,19 @@ function workshop(def: BuildingDef, tone: Tone): THREE.Group {
     gear.add(tooth);
   }
   spinY(gear, 0.35);
-  g.add(gear);
+  gearMount.add(gear);
+  g.add(gearMount);
+  g.add(m(beveledBox(0.22, 1.15, 0.28, 0.025), PAPER.trim, -w / 2 - 0.08, h + 0.35, -d * 0.18));
 
-  // 屋顶插着的巨型扳手
+  // 屋顶标志是开口扳手：顶部留出真实钳口，并用底座明确安装关系。
+  g.add(m(beveledBox(0.76, 0.14, 0.64, 0.025), PAPER.trim, -w * 0.16, h + 0.52, -d * 0.12));
   const tool = new THREE.Group();
   tool.position.set(-w * 0.16, h + 1.35, -d * 0.12);
   tool.rotation.set(0.16, 0.55, 0.24);
-  tool.add(m(new THREE.BoxGeometry(0.24, 2.5, 0.24), 0x93a0ad));
-  const head = m(new THREE.CylinderGeometry(0.5, 0.5, 0.22, 8), 0x93a0ad, 0, 1.45, 0);
-  head.rotation.x = Math.PI / 2;
+  tool.add(m(new THREE.BoxGeometry(0.24, 2.5, 0.24), 0x7f919e));
+  const head = m(new THREE.TorusGeometry(0.4, 0.13, 6, 20, Math.PI * 1.45), 0x93a0ad, 0, 1.45, 0);
+  head.rotation.z = Math.PI * 0.775;
   tool.add(head);
-  const notch = m(new THREE.BoxGeometry(0.32, 0.46, 0.3), PAPER.wall, 0, 1.66, 0);
-  tool.add(notch);
   g.add(tool);
 
   g.add(m(new THREE.BoxGeometry(0.44, 1.25, 0.44), PAPER.wallSide, -w * 0.32, h + 0.9, -d * 0.24));

@@ -12,8 +12,13 @@ function hex(color: number): string {
 
 const FONT = '"PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif';
 
-/** 招牌：米白纸底 + 陶土细框 + 左侧色点 */
-export function createSignTexture(text: string, accent: number, trim: number): THREE.CanvasTexture {
+/** 招牌：通用色点或工坊齿轮标记，保持清晰的中英文层级。 */
+export function createSignTexture(
+  text: string,
+  accent: number,
+  trim: number,
+  motif: "dot" | "gear" = "dot",
+): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
@@ -23,19 +28,47 @@ export function createSignTexture(text: string, accent: number, trim: number): T
     ctx.fillRect(0, 0, 512, 128);
 
     ctx.strokeStyle = hex(trim);
-    ctx.lineWidth = 5;
+    ctx.lineWidth = motif === "gear" ? 7 : 5;
     ctx.strokeRect(8, 8, 496, 112);
 
-    ctx.fillStyle = hex(accent);
-    ctx.beginPath();
-    ctx.arc(52, 64, 16, 0, Math.PI * 2);
-    ctx.fill();
+    if (motif === "gear") {
+      ctx.fillStyle = hex(accent);
+      ctx.fillRect(18, 18, 100, 92);
+      ctx.save();
+      ctx.translate(68, 62);
+      for (let i = 0; i < 8; i += 1) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-5, -34, 10, 15);
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FBF6EA";
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
-    ctx.fillStyle = "#3A2A22";
-    ctx.font = `600 64px ${FONT}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, 290, 68);
+      ctx.fillStyle = "#3A2A22";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `650 58px ${FONT}`;
+      ctx.fillText(text, 310, 57);
+      ctx.fillStyle = hex(trim);
+      ctx.font = "600 18px sans-serif";
+      ctx.fillText("WORKSHOP", 310, 98);
+    } else {
+      ctx.fillStyle = hex(accent);
+      ctx.beginPath();
+      ctx.arc(52, 64, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#3A2A22";
+      ctx.font = `600 64px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 290, 68);
+    }
   }
 
   const texture = new THREE.CanvasTexture(canvas);

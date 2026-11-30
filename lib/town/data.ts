@@ -448,17 +448,18 @@ export const SITES: SiteDef[] = [
   {
     id: "workshop",
     annexes: [
-      // 夯土场院：主楼东侧那一大片，干活的院子
-      { kind: "pad", x: -10.4, z: -31.2, w: 8, d: 6.5 },
-      // 院角的料棚，把西半边撑起来
-      { kind: "shed", x: -13.5, z: -28.4, rot: 0, accent: "sun" },
-      { kind: "lumber", x: -10.2, z: -28.2, rot: 0.02 },
-      { kind: "workbench", x: -9.2, z: -32.5, rot: 0 },
-      { kind: "shelf", x: -6.9, z: -29.6, rot: -Math.PI / 2 },
-      { kind: "cart", x: -7.4, z: -34, rot: 1.2 },
-      { kind: "anvil", x: -11.6, z: -33.9, rot: 0.1 },
-      { kind: "grindstone", x: -8.2, z: -34, rot: 0 },
-      { kind: "lamp", x: -6.6, z: -31.2 },
+      // 前院继续向四周延展，中央保留完整空地和车辆回转区域
+      { kind: "pad", x: -8.9, z: -31.2, w: 11.6, d: 14.4 },
+      // 料棚入口朝东开向院内，北侧储料设施沿外缘展开
+      { kind: "shed", x: -12.6, z: -25.6, rot: Math.PI / 2, accent: "sun" },
+      { kind: "lumber", x: -8.1, z: -25.6, rot: -0.08 },
+      { kind: "workbench", x: -10.5, z: -28.3, rot: 0.04 },
+      { kind: "shelf", x: -4.9, z: -26.1, rot: -Math.PI / 2 },
+      // 南侧加工设施继续靠边，避免侵占主楼正门到街道的通道
+      { kind: "cart", x: -4.5, z: -36.4, rot: 0.72 },
+      { kind: "anvil", x: -12.7, z: -36.3, rot: 0.1 },
+      { kind: "grindstone", x: -8.5, z: -36.1, rot: 0 },
+      { kind: "lamp", x: -3.9, z: -31.0 },
     ],
   },
   {

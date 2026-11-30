@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import {
   ACCENT,
+  BUILDING_ANNEXES,
   GAZEBO,
   PAPER,
   PARK,
@@ -248,6 +249,11 @@ export function createBuilding(def: BuildingDef, paperTexture?: THREE.Texture): 
   }
   }
 
+  const workshopSign = def.id === "workshop";
+  const signWidth = workshopSign ? 3.35 : Math.min(w * 0.86, 3.8);
+  const signHeight = workshopSign ? 0.74 : signWidth * 0.29;
+  const signY = def.id === "clocktower" ? 2.9 : workshopSign ? h * 0.74 : h > 4.2 ? h * 0.78 : Math.min(h * 0.74, 2.75);
+
   if (!openPavilion && h > 2.2) {
     // 窗按墙面尺寸排布：楼越大，开的窗越多
     const cols = Math.max(2, Math.round(w / 2.4));
@@ -266,6 +272,12 @@ export function createBuilding(def: BuildingDef, paperTexture?: THREE.Texture): 
       for (let c = 0; c < cols; c += 1) {
         const x = (c - (cols - 1) / 2) * spacing;
         if (r === 0 && Math.abs(x) < doorWidth * 0.85 + 0.2) continue;
+        // 招牌是立面的一部分：占据招牌实际范围的窗户不生成，避免文字与玻璃相互覆盖。
+        const overlapsSign =
+          Math.abs(x) < signWidth / 2 + winW / 2 + 0.12 &&
+          y + winH / 2 > signY - signHeight / 2 - 0.08 &&
+          y - winH / 2 < signY + signHeight / 2 + 0.08;
+        if (overlapsSign) continue;
         const win = new THREE.Mesh(frontGeometry, toon(PAPER.window));
         win.position.set(x, y, d / 2 + (prototype ? 0.16 : 0.04));
         win.userData.buildingId = def.id;
@@ -289,6 +301,15 @@ export function createBuilding(def: BuildingDef, paperTexture?: THREE.Texture): 
       const sideCols = Math.max(1, Math.round(d / 3.2));
       for (let c = 0; c < sideCols; c += 1) {
         const z = (c - (sideCols - 1) / 2) * (d / sideCols);
+        // 侧跨附楼会遮住主体墙面；被其屋身覆盖的窗不再生成，避免玻璃和窗框穿进附楼。
+        const hiddenByAnnex = (BUILDING_ANNEXES[def.id] ?? []).some((annex) => {
+          const touchesThisSide = Math.abs(annex.x - sideSign * (w / 2)) <= annex.w / 2 + 0.28;
+          const overlapsWindow = Math.abs(z - annex.z) < annex.d / 2 + winW * 0.55;
+          const overlapsHeight = y + winH / 2 > 0 && y - winH / 2 < annex.h + 0.35;
+          return touchesThisSide && overlapsWindow && overlapsHeight;
+        });
+        if (hiddenByAnnex) continue;
+
         const win = new THREE.Mesh(sideGeometry, toon(PAPER.window));
         win.position.set(sideSign * (w / 2 + (prototype ? 0.16 : 0.04)), y, z);
         win.userData.buildingId = def.id;
@@ -311,19 +332,34 @@ export function createBuilding(def: BuildingDef, paperTexture?: THREE.Texture): 
     }
   }
 
-  const signTexture = createSignTexture(def.name, accent.base, PAPER.trim);
-  const signWidth = Math.min(w * 0.86, 3.8);
-  const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(signWidth, signWidth * 0.29),
-    new THREE.MeshBasicMaterial({ map: signTexture, transparent: true, toneMapped: false }),
-  );
-  // 钟楼的招牌让给钟面，挂到门楣上方
-  sign.position.set(
-    0,
-    def.id === "clocktower" ? 2.9 : h > 4.2 ? h * 0.78 : Math.min(h * 0.74, 2.75),
-    d / 2 + 0.07,
-  );
-  group.add(sign);
+  const signTexture = createSignTexture(def.name, accent.base, PAPER.trim, workshopSign ? "gear" : "dot");
+  if (workshopSign) {
+    // 工坊使用独立木框牌匾：齿轮标记、实体背板与四颗金属固定钉。
+    const sign = new THREE.Group();
+    sign.add(m(beveledBox(signWidth + 0.18, signHeight + 0.16, 0.13, 0.035), PAPER.trunk));
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(signWidth, signHeight),
+      new THREE.MeshBasicMaterial({ map: signTexture, toneMapped: false }),
+    );
+    face.position.z = 0.075;
+    sign.add(face);
+    [-1, 1].forEach((sx) => {
+      [-1, 1].forEach((sy) => {
+        const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), flat(0xe0a23a));
+        bolt.position.set(sx * (signWidth / 2 - 0.08), sy * (signHeight / 2 - 0.07), 0.105);
+        sign.add(bolt);
+      });
+    });
+    sign.position.set(0, signY, d / 2 + 0.12);
+    group.add(sign);
+  } else {
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(signWidth, signHeight),
+      new THREE.MeshBasicMaterial({ map: signTexture, transparent: true, toneMapped: false }),
+    );
+    sign.position.set(0, signY, d / 2 + 0.07);
+    group.add(sign);
+  }
 
   const highlight = new THREE.Mesh(
     new THREE.RingGeometry(Math.max(w, d) * 0.62, Math.max(w, d) * 0.72, 40),
